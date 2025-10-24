@@ -1,0 +1,52 @@
+services:
+  videoapi:
+    build: .
+    env_file:
+      - .env
+    environment:
+      ADMIN_USER: admin
+      ADMIN_PASS: admin123
+      JWT_SECRET: super-secret-change-me      
+      JWT_EXPIRES_MIN: "720"
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_NAME: videocalls
+      DB_USER: app
+      DB_PASS: app
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    volumes:
+      - ./:/app
+
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: Diesel19.z
+      MYSQL_DATABASE: videocalls
+      MYSQL_USER: app
+      MYSQL_PASSWORD: app
+    volumes:
+      - dbdata:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "app", "-papp"]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+      start_period: 10s
+    restart: unless-stopped
+
+  adminer:
+    image: adminer:4
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  dbdata:
